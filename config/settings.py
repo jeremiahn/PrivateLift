@@ -20,8 +20,12 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 # See https://docs.djangoproject.com/en/5.2/howto/deployment/checklist/
 
 # SECURITY WARNING: keep the secret key used in production secret!
-# Now reading securely from the .env file
-SECRET_KEY = os.environ.get('SECRET_KEY', 'default-fallback-key-if-missing')
+# Read from the environment (docker-compose env_file .env). No fallback: a known default key
+# would let anyone forge sessions and password-reset tokens, so fail closed instead.
+SECRET_KEY = os.environ.get('SECRET_KEY')
+if not SECRET_KEY:
+    from django.core.exceptions import ImproperlyConfigured
+    raise ImproperlyConfigured('SECRET_KEY is not set; see README (.env).')
 
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = os.environ.get('DEBUG', 'False') == 'True'
